@@ -5,8 +5,8 @@
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,38rem);justify-content:center;align-content:center;background:#4a2f78;color:#35205c;font:1.25rem/1.3 VT323,monospace;padding:1rem}
-main{width:100%;max-width:38rem;background:#d6b4f7;border:4px solid #35205c;border-radius:28px;padding:1rem;box-shadow:8px 8px 0 #35205c}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,max(38rem,calc((100vh - 13rem) * 4 / 3)));justify-content:center;align-content:center;background:#4a2f78;color:#35205c;font:1.25rem/1.3 VT323,monospace;padding:.6rem}
+main{width:100%;max-width:100%;background:#d6b4f7;border:4px solid #35205c;border-radius:28px;padding:1rem;box-shadow:8px 8px 0 #35205c}
 .screen{position:relative;border:4px solid #35205c;background:#fff0fa}
 canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;cursor:pointer}
 #say{margin:0;padding:.5rem .8rem;border-top:4px solid #35205c;min-height:3.4rem}
@@ -29,6 +29,11 @@ a{color:#a11d6d}h2{margin:.2rem 0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ffd23f}100%{box-shadow:0 0 0 13px rgba(255,210,63,0)}}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
 #panel{z-index:2}
+body{display:block;padding:0;min-height:0}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:.6rem;border:0;border-radius:0;box-shadow:none;max-width:none}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.room{flex:1;min-height:0}
+.room canvas{width:100%;height:100%;aspect-ratio:auto;position:absolute;inset:0}
 </style></head><body><main>
 <div class="screen"><div class="room"><canvas id="c" width="160" height="120" aria-label="Pixel bedroom with a cat. The buttons below open each section."></canvas><button class="dot" data-go="about" aria-label="About" style="left:17.5%;top:62.5%"></button><button class="dot" data-go="work" aria-label="Projects" style="left:43%;top:47.5%"></button><button class="dot" data-go="exp" aria-label="Work" style="left:70.5%;top:47.5%"></button><button class="dot" data-go="cv" aria-label="Résumé" style="left:87.5%;top:53%"></button></div>
 <p id="say" aria-live="polite">Hi! I’m Theertha’s cat. Pick a button and I’ll show you around.</p>
@@ -49,20 +54,29 @@ work:'<h2>Projects</h2><h3>CompareKaro (Jun 2026)</h3><p><i>Spring Boot, Spring 
 exp:'<h2>Experience</h2><p><b>AI/ML Intern, IBM SkillsBuild AICTE</b><br>Remote, Jun to Jul 2026. Designed, built and deployed LearnMate.</p>',
 hi:'<h2>Say hi</h2><p><a target="_blank" rel="noopener" href="https://github.com/Theertha1507">GitHub</a></p><p><a target="_blank" rel="noopener" href="https://www.linkedin.com/in/theertha-p-nair-0a74a8283/">LinkedIn</a></p>'};
 let night=new Date().getHours()>=18||new Date().getHours()<6,idle=0,x=76,to=76,open=null,jump=0,t=0;
-const room=()=>{R(0,0,160,80,'#9b7ae0');for(let i=0;i<40;i++)R(i*37%160,i*13%76,1,1,'#fff0fa');R(0,80,160,40,'#f29bd6');for(let i=0;i<80;i++)R(i*23%160,82+i*7%36,2,1,'#fff0fa');
+let W=160,H=120,ox=0,oy=0;
+const fit=()=>{const c=$('c'),a=c.parentElement.clientWidth/c.parentElement.clientHeight;W=Math.round(Math.max(160,120*a));H=Math.round(Math.max(120,160/a));c.width=W;c.height=H;ox=Math.round((W-160)/2);oy=H-120;
+const at={about:[28,75],work:[69,57],exp:[113,57],cv:[140,64]};document.querySelectorAll('.dot').forEach(d=>{const[x,y]=at[d.dataset.go];d.style.left=(ox+x)*100/W+'%';d.style.top=(oy+y)*100/H+'%'})};
+addEventListener('resize',fit);fit();
+const room=()=>{g.setTransform(1,0,0,1,ox,oy);R(-ox,-oy,W,80+oy,'#9b7ae0');for(let i=0;i<W/4;i++)R(i*37%W-ox,i*13%(76+oy)-oy,1,1,'#fff0fa');R(-ox,80,W,40,'#f29bd6');for(let i=0;i<W/2;i++)R(i*23%W-ox,82+i*7%36,2,1,'#fff0fa');
+if(oy>50){const y=12-oy*.62;for(let k=0;k<16;k++){const h=y+(k%4===1||k%4===2?3:0);R(k*10+1,h,9,1,'#35205c');R(k*10+4,h+2,3,4,['#ffd23f','#7ee0d6','#f29bd6'][k%3])}
+const f=y+22;R(18,f,40,34,'#35205c');R(20,f+2,36,30,'#ffc2ea');R(28,f+10,20,17,'#fff0fa');R(28,f+6,5,5,'#fff0fa');R(43,f+6,5,5,'#fff0fa');R(32,f+15,3,3,'#35205c');R(41,f+15,3,3,'#35205c');R(37,f+20,2,2,'#e0409a');
+R(88,f+28,56,4,'#7b52c7');R(96,f+16,12,12,'#e0409a');R(98,f+6,3,10,'#4bb3ab');R(103,f+9,3,7,'#4bb3ab');R(118,f+10,5,18,'#7ee0d6');R(124,f+13,5,15,'#ffd23f');R(130,f+8,5,20,'#f29bd6')}
+if(ox>36){R(-32,66,14,18,'#e0409a');for(let k=-2;k<=2;k++)R(-27+k*5,48+Math.abs(k)*4,4,18-Math.abs(k)*4,'#4bb3ab');
+R(174,22,26,22,'#35205c');R(176,24,22,18,'#ffc2ea');R(183,31,8,8,'#e0409a');R(181,29,3,3,'#e0409a');R(190,29,3,3,'#e0409a')}
 R(62,12,36,34,'#35205c');R(64,14,32,30,night?'#1d1a4a':'#6ec6ff');if(night){R(68,18,4,4,'#fff0fa');R(90,22,1,1,'#fff0fa');R(70,30,1,1,'#fff0fa');R(92,16,1,1,'#fff0fa')}{const T=night?'#ffd23f':'#4a2c1d';R(80,15,1,4,T);R(79,19,3,2,T);R(79,21,1,6,T);R(81,21,1,6,T);R(80,23,1,1,T);R(76,27,9,2,T);R(77,29,2,5,T);R(82,29,2,5,T);R(79,31,3,1,T);R(73,34,15,2,T);R(74,36,3,3,T);R(84,36,3,3,T);R(77,36,7,1,T);R(72,39,3,3,T);R(86,39,3,3,T);R(70,42,3,2,T);R(88,42,3,2,T);}
 R(58,12,6,36,'#e0409a');R(96,12,6,36,'#e0409a');
 R(8,64,40,22,'#35205c');R(10,66,36,12,'#fff0fa');R(12,68,10,7,'#ffc2ea');R(10,76,36,8,'#e0409a');
 R(52,66,32,4,'#7ee0d6');R(54,70,3,14,'#4bb3ab');R(79,70,3,14,'#4bb3ab');R(60,50,18,14,'#e8dcff');R(62,52,14,9,'#35205c');R(64,55,8,1,'#7ee0d6');R(66,64,6,2,'#e8dcff');
 R(104,30,18,54,'#7b52c7');['#e0409a','#7ee0d6','#fff0fa','#f29bd6'].forEach((c,r)=>{for(let k=0;k<5;k++)R(106+k*3,33+r*12,2,9,k%2?c:'#35205c')});
-R(128,44,24,40,'#35205c');R(130,46,9,36,'#ffc2ea');R(141,46,9,36,'#ffc2ea');R(136,62,2,4,'#a11d6d');R(142,62,2,4,'#a11d6d');if(night){g.fillStyle='rgba(30,20,80,.28)';g.fillRect(0,0,160,120);R(64,14,0,0,'#000')}};
+R(128,44,24,40,'#35205c');R(130,46,9,36,'#ffc2ea');R(141,46,9,36,'#ffc2ea');R(136,62,2,4,'#a11d6d');R(142,62,2,4,'#a11d6d');if(night){g.fillStyle='rgba(30,20,80,.28)';g.fillRect(-ox,-oy,W,H);R(64,14,0,0,'#000')}};
 const cat=(x,y)=>{const O='#ffffff',K='#35205c',shut=idle>300||t%110<5;R(x-9,y-16,4,5,O);R(x+5,y-16,4,5,O);R(x-9,y-12,18,13,O);R(x-6,y-(shut?6:8),3,shut?1:3,K);R(x+3,y-(shut?6:8),3,shut?1:3,K);if(idle>300){g.fillStyle=K;g.font='8px monospace';g.fillText('z',x+12,y-14-(t>>4)%3*3);g.fillText('Z',x+18,y-22-(t>>4)%3*3)}R(x-1,y-4,2,2,'#e0409a');R(x-7,y+1,14,9,'#ffd23f');R(x-6,y+10,4,3,O);R(x+2,y+10,4,3,O);R(x+7,y+3,7,3,O);R(x-9,y-14,18,2,'#7ee0d6');R(x-11,y-10,3,6,'#7ee0d6');R(x+8,y-10,3,6,'#7ee0d6')};
 const close=()=>{$('panel').hidden=true};
 const show=k=>{$('body').innerHTML=k==='cv'?$('cv').innerHTML:k==='work'?linked(pages.work)+'<p><a target="_blank" rel="noopener" href="https://github.com/Theertha1507">More on my GitHub</a></p>':pages[k];$('panel').hidden=false;$('panel').scrollTop=0};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{idle=0;close();open=b.dataset.k;to=spots[open];$('say').textContent='On my way!'});
 document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>document.querySelector('[data-k='+d.dataset.go+']').click());
 $('x').onclick=()=>{close();$('say').textContent='What next?'};
-$('c').onclick=e=>{const b=e.target.getBoundingClientRect(),px=(e.clientX-b.left)*160/b.width,py=(e.clientY-b.top)*120/b.height;idle=0;if(Math.abs(px-x)>14||py<74||py>110){const hit=[['about',8,64,48,86],['work',52,48,84,84],['exp',104,30,122,84],['cv',128,44,152,84]].find(a=>px>=a[1]&&px<=a[3]&&py>=a[2]&&py<=a[4]);if(hit)document.querySelector('[data-k='+hit[0]+']').click();else if(px>=58&&px<=102&&py>=12&&py<=46)$('sky').click();return}jump=12;$('say').innerHTML='Purr! You found my <a target="_blank" rel="noopener" href="https://in.pinterest.com/Theertha_1507/">Pinterest</a>.'};
+$('c').onclick=e=>{const b=e.target.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width-ox,py=(e.clientY-b.top)*H/b.height-oy;idle=0;if(Math.abs(px-x)>14||py<74||py>110){const hit=[['about',8,64,48,86],['work',52,48,84,84],['exp',104,30,122,84],['cv',128,44,152,84]].find(a=>px>=a[1]&&px<=a[3]&&py>=a[2]&&py<=a[4]);if(hit)document.querySelector('[data-k='+hit[0]+']').click();else if(px>=58&&px<=102&&py>=12&&py<=46)$('sky').click();return}jump=12;$('say').innerHTML='Purr! You found my <a target="_blank" rel="noopener" href="https://in.pinterest.com/Theertha_1507/">Pinterest</a>.'};
 const sky=()=>{$('sky').textContent=night?'☀ Day':'☾ Night'};$('sky').onclick=()=>{night=!night;idle=0;sky()};sky();
 const step=()=>{t++;idle++;if(idle===300)$('say').textContent='Zzz... tap me to wake up.';const d=to-x;if(Math.abs(d)>1)x+=Math.sign(d)*1.5;else if(open){show(open);$('say').textContent={about:'This is my human. She’s alright.',work:'She built these. I sat on the keyboard.',exp:'Her internship. I was not paid either.',cv:'The important papers. No scratching.',hi:'Go on, say hi. She replies faster than I do.'}[open];open=null}
 if(jump)jump--;room();cat(Math.round(x),94-(jump?Math.round(Math.sin(jump/12*Math.PI)*12):Math.abs(d)>1?(t>>2)%2*2:0))};
